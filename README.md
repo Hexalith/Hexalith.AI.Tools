@@ -62,26 +62,48 @@ The shared policy rejects CI skip markers and trailers as well as invalid
 Conventional Commits.
 
 After adoption, use Python 3.12 or later, Node.js 24 or later and npm. From the
-standalone module root, pass the saved message file as the argument below. The
-wrapper removes the downloaded tools when validation exits; it requires network
-access to install and verify the pinned npm tools.
+standalone module root, pass the saved message file to the validator. It reads
+the policy from the committed Builds pin and removes the downloaded tools when
+it exits. It needs network access to install and verify the pinned npm tools.
 
 ```bash
-run-with-temp python3 - /absolute/path/to/message.txt <<'PY'
-import os
-from pathlib import Path
-import sys
-
-sys.dont_write_bytecode = True
-sys.path.insert(0, str(Path("references/Hexalith.Builds/Github/lib").resolve()))
-from guard_tools import Tools
-
-scratch = Path(os.environ["TMPDIR"]) / "commitlint"
-scratch.mkdir()
-Tools(scratch).lint_message(Path(sys.argv[1]).read_text(encoding="utf-8"), "candidate")
-print("Commit message validation passed.")
-PY
+git submodule update --init --checkout references/Hexalith.Builds
+python3 scripts/validate-commit-message.py /absolute/path/to/message.txt
 ```
+
+To validate proposed messages automatically, opt in from the repository root.
+The installer adds only `commit-msg` to this repository's default hooks
+directory. It refuses to replace an existing hook or install into a configured
+`core.hooksPath`. Git shares that directory across all linked worktrees of
+this clone. The hook uses the active checkout's validator, so older branches
+or worktrees without it cannot commit while the hook is installed.
+
+```bash
+python3 scripts/validate-commit-message.py --install-hook
+```
+
+If you already manage your hooks, keep that setup and add a repository-scoped
+call to the existing hook instead. Pass its message path (`$1`) to the
+validator and propagate the validator's exit status.
+
+To remove the opt-in hook for all worktrees, locate and inspect the shared
+default hook from any checkout of this clone.
+
+```bash
+common=$(git rev-parse --path-format=absolute --git-common-dir) &&
+hook="$common/hooks/commit-msg" &&
+cat "$hook"
+```
+
+Run `rm -- "$hook"` only if the file is the unchanged installer output with
+the `Hexalith.AI.Tools opt-in commit-msg hook` comment and a call to
+`scripts/validate-commit-message.py`. Leave existing or customized hooks
+intact. CI validates the final commits whether or not the local hook is
+installed.
+
+Run the local hook integration tests with
+`run-with-temp python3 -B -m unittest discover -s tests -v`. The tests use
+disposable Git repositories and do not install npm packages.
 
 After Hexalith.CiCd adoption, commit the product changes and run
 `python3 references/Hexalith.Builds/check.py` successfully before every push.
