@@ -331,7 +331,10 @@ dotnet publish src/Hexalith.{Module}/Hexalith.{Module}.csproj \
 
 Read [hexalith-git-instructions.md](hexalith-git-instructions.md) before any Git
 work and follow it — it defines the repository-boundary, branch, submodule,
-staging, commit, and push rules.
+staging, commit, and push rules. In a managed module checkout, the restricted
+module-credential refusal rule in [CI/CD](#cicd) explicitly overrides the
+interactive maintainer-profile fallback in
+[hexalith-git-instructions.md](hexalith-git-instructions.md).
 
 ## CI/CD
 
@@ -377,8 +380,12 @@ preserve foreign instructions and settings when applying the policy.
   `origin main`. GitHub permits PR Update branch with the restricted module
   credential even when it imports changed workflows. Do not use it to import
   owned CI/CD changes. Fetch current `main`, create a new product branch, and
-  reapply only product changes instead. Report refusals without switching
-  credentials or broadening access.
+  reapply only product changes instead. Report permission or write refusals
+  (including HTTP 403) without switching credentials or broadening access; this
+  restricted module-credential refusal rule explicitly overrides the interactive
+  maintainer-profile fallback in
+  [hexalith-git-instructions.md](hexalith-git-instructions.md) and never
+  broadens module credentials.
 - Launch Claude Code from the module root so the project-local `Edit` denies
   protect whole-owned files and the Builds subtree. Reads remain available.
   Keep denies out of machine-wide settings. File rules cannot target JSON keys,
