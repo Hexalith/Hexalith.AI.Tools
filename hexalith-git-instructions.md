@@ -46,9 +46,16 @@ checks where they affect commit safety.
   `GH_TOKEN` or `GITHUB_TOKEN` is set (names only, never values), and
   `gh auth status`. An API `admin: true` describes the account, not the token.
   Do not retry the same push or ask for new tokens first.
-- When the user explicitly asks for a push in an interactive session and the
-  agent profile does not cover the repository, use the maintainer profile for
-  that single command only:
+- **Precedence in managed module checkouts:** The restricted module-credential
+  refusal rule in [hexalith-llm-instructions.md](hexalith-llm-instructions.md)
+  explicitly overrides the interactive maintainer-profile fallback below. When
+  a push or write is refused (including HTTP 403) in a managed module checkout,
+  report the refusal without switching credentials (including to the maintainer
+  profile) or broadening module credentials.
+- Otherwise, outside a managed module-checkout refusal, when the user
+  explicitly asks for a push in an interactive session and the agent profile
+  does not cover the repository, use the maintainer profile for that single
+  command only:
 
   ```bash
   GH_CONFIG_DIR="$HOME/.config/gh" git push origin <branch>
