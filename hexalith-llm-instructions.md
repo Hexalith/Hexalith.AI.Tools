@@ -344,15 +344,15 @@ Dependabot, the Builds gitlink and its `.gitmodules` section, delivered CI/CD
 instruction blocks, and required Claude deny entries. Propose changes in CiCd;
 preserve foreign instructions and settings when applying the policy.
 
-- **CI** — GitHub Actions on pushes and PRs to `main` runs product checks:
-  compilation, tests, security and dependency scans, commit format and package
-  publishing. Module-specific product checks use custom actions enabled by
-  CiCd. Checks of CI itself, agent tooling, story evidence and workflow YAML
-  text do not belong in module CI. Do not write tests that assert workflow YAML.
+- **CI** — GitHub Actions on pushes and PRs to `main` runs read-only product
+  checks: compilation, tests, security and dependency scans, and commit format.
+  Module-specific product checks use custom actions enabled by CiCd. Checks of
+  CI itself, agent tooling, story evidence and workflow YAML text do not belong
+  in module CI. Do not write tests that assert workflow YAML.
 - **Release** — CiCd's central nightly process dispatches Builds and adopted
-  modules, collects their results and publishes validated ready drafts.
-  Conventional Commits determine versions. Builds supplies the shared release
-  implementation.
+  modules, collects their results and publishes validated ready drafts. The
+  module release workflow owns package publishing. Conventional Commits
+  determine versions. Builds supplies the shared release implementation.
 - **Release scope** — freeze dependency revisions when a release starts; later
   upstream advances go to the next release unless they fix a release blocker.
 - Test the affected behavior and run each repository's required CI once on the
