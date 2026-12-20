@@ -15,6 +15,11 @@ open them in the current window without replacing the workspace, or pass `-n` to
 force a brand-new window. Never run a command that reloads or replaces the active
 workspace window.
 
+Before writing or reviewing documentation, follow the
+[shared documentation rules](hexalith-docs-instructions.md).
+In public documentation, call a domain module a business module and keep
+the term technical module for shared platform capabilities.
+
 Before persisting any data in a Hexalith domain module, read
 [hexalith-state-instructions.md](hexalith-state-instructions.md) and follow the
 data-persistence rules it defines (domain modules use **Hexalith.EventStore**).
